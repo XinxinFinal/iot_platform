@@ -1,0 +1,26 @@
+-- 菜单表
+CREATE TABLE IF NOT EXISTS sys_menu (
+    id                VARCHAR(64)      NOT NULL COMMENT '菜单ID',
+    parent_id         VARCHAR(64)       COMMENT '父菜单ID',
+    menu_code         VARCHAR(64)       NOT NULL COMMENT '菜单代码',
+    menu_name         VARCHAR(128)     NOT NULL COMMENT '菜单名称',
+    menu_type         VARCHAR(32)      NOT NULL COMMENT '菜单类型: DIRECTORY=目录, MENU=菜单, BUTTON=按钮',
+    permission_code   VARCHAR(128)      COMMENT '权限代码',
+    path              VARCHAR(255)      COMMENT '路由路径',
+    component         VARCHAR(255)      COMMENT '组件路径',
+    redirect          VARCHAR(255)      COMMENT '重定向路径',
+    icon              VARCHAR(64)       COMMENT '图标',
+    external_link     TINYINT          DEFAULT 0 COMMENT '是否外链: 0=否, 1=是',
+    visible           TINYINT          DEFAULT 1 COMMENT '是否显示: 0=隐藏, 1=显示',
+    sort_order        INT              DEFAULT 0 COMMENT '排序',
+    tenant_visible    TINYINT          DEFAULT 1 COMMENT '租户可见性: 0=平台级, 1=租户级',
+    status            VARCHAR(32)       DEFAULT 'ACTIVE' COMMENT '状态: ACTIVE=激活, INACTIVE=停用',
+    created_at        DATETIME         DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+    updated_at        DATETIME         DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
+    deleted           TINYINT          DEFAULT 0 COMMENT '删除标记',
+    PRIMARY KEY (id),
+    UNIQUE KEY uk_menu_code (menu_code),
+    INDEX idx_parent_id (parent_id),
+    INDEX idx_menu_type (menu_type),
+    INDEX idx_status (status)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='菜单表';

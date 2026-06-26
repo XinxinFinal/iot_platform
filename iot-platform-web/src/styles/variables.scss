@@ -1,0 +1,104 @@
+// IoT Platform Design System Variables
+// Modern Minimalist Flat Design
+
+:root {
+  // ===== Background Colors =====
+  --bg-page: #F8FAFC;
+  --bg-card: #FFFFFF;
+  --bg-elevated: #F3F4F6;
+  --bg-light: #F8FAFC;
+  --bg-header: #FFFFFF;
+  --bg-sidebar: #FFFFFF;
+  --bg-hover: #F3F4F6;
+  --bg-active: rgba(37, 99, 235, 0.08);
+
+  // ===== Border Colors =====
+  --border-color: #E5E7EB;
+  --border-light: #EEF2F7;
+  --border-hover: #D1D5DB;
+  --border-radius: 4px;
+  --border-radius-sm: 3px;
+  --border-radius-md: 6px;
+
+  // ===== Primary Colors (Blue) =====
+  --primary: #2563EB;
+  --primary-light: #60A5FA;
+  --primary-hover: #1D4ED8;
+  --primary-dark: #1E40AF;
+  --primary-bg: rgba(37, 99, 235, 0.08);
+
+  // ===== Status Colors =====
+  --success: #10B981;
+  --success-light: #34D399;
+  --success-bg: rgba(16, 185, 129, 0.08);
+  --warning: #F59E0B;
+  --warning-light: #FBBF24;
+  --warning-bg: rgba(245, 158, 11, 0.08);
+  --danger: #EF4444;
+  --danger-light: #F87171;
+  --danger-bg: rgba(239, 68, 68, 0.08);
+  --info: #6B7280;
+  --info-light: #9CA3AF;
+  --info-bg: rgba(107, 114, 128, 0.08);
+
+  // ===== Text Colors =====
+  --text-primary: #111827;
+  --text-regular: #374151;
+  --text-secondary: #6B7280;
+  --text-placeholder: #9CA3AF;
+  --text-disabled: #D1D5DB;
+
+  // ===== Device Status Colors =====
+  --status-online: #10B981;
+  --status-offline: #6B7280;
+  --status-error: #EF4444;
+  --status-warning: #F59E0B;
+  --status-unknown: #9CA3AF;
+  --status-pending: #2563EB;
+  --status-disabled: #D1D5DB;
+
+  // ===== Shadows (Minimal - use borders instead) =====
+  --shadow-sm: none;
+  --shadow-md: none;
+  --shadow-lg: none;
+  --shadow-glow: none;
+
+  // ===== Typography =====
+  --font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-heading: 'Inter', sans-serif;
+  --font-mono: 'JetBrains Mono', 'Fira Code', monospace;
+
+  // ===== Spacing (8pt grid) =====
+  --spacing-xs: 4px;
+  --spacing-sm: 8px;
+  --spacing-md: 16px;
+  --spacing-lg: 24px;
+  --spacing-xl: 32px;
+  --spacing-2xl: 48px;
+  --spacing-xxl: 48px;
+
+  // ===== Transitions =====
+  --transition-fast: 150ms ease;
+  --transition-normal: 200ms ease;
+  --transition-slow: 300ms ease;
+
+  // ===== Layout =====
+  --header-height: 56px;
+  --sidebar-width: 220px;
+  --sidebar-collapsed-width: 64px;
+}
+
+// Element Plus theme overrides
+:root {
+  --el-color-primary: var(--primary);
+  --el-color-primary-light-3: var(--primary-hover);
+  --el-color-primary-dark-2: var(--primary-dark);
+  --el-bg-color: var(--bg-card);
+  --el-bg-color-page: var(--bg-page);
+  --el-border-color: var(--border-color);
+  --el-border-color-light: var(--border-color);
+  --el-text-color-primary: var(--text-primary);
+  --el-text-color-regular: var(--text-regular);
+  --el-text-color-secondary: var(--text-secondary);
+  --el-text-color-placeholder: var(--text-placeholder);
+}

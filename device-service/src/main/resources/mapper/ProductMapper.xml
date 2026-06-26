@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.iotplatform.device.infrastructure.mapper.ProductMapper">
+
+    <resultMap id="BaseResultMap" type="com.iotplatform.device.domain.entity.Product">
+        <id column="id" property="id"/>
+        <result column="product_code" property="productCode"/>
+        <result column="product_name" property="productName"/>
+        <result column="tenant_id" property="tenantId"/>
+        <result column="category_id" property="categoryId"/>
+        <result column="model" property="model"/>
+        <result column="protocol" property="protocol"/>
+        <result column="network_mode" property="networkMode"/>
+        <result column="image_url" property="imageUrl"/>
+        <result column="description" property="description"/>
+        <result column="status" property="status"/>
+        <result column="created_time" property="createdTime"/>
+        <result column="updated_time" property="updatedTime"/>
+        <result column="deleted" property="deleted"/>
+    </resultMap>
+
+</mapper>

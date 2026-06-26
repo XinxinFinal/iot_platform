@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.iotplatform.notification.infrastructure.mapper.NotificationMapper">
+
+    <resultMap id="BaseResultMap" type="com.iotplatform.notification.domain.entity.Notification">
+        <id column="id" property="id"/>
+        <result column="title" property="title"/>
+        <result column="content" property="content"/>
+        <result column="type" property="type"/>
+        <result column="category" property="category"/>
+        <result column="level" property="level"/>
+        <result column="recipient" property="recipient"/>
+        <result column="tenant_id" property="tenantId"/>
+        <result column="device_id" property="deviceId"/>
+        <result column="rule_id" property="ruleId"/>
+        <result column="status" property="status"/>
+        <result column="read_status" property="readStatus"/>
+        <result column="source_type" property="sourceType"/>
+        <result column="source_id" property="sourceId"/>
+        <result column="alarm_status" property="alarmStatus"/>
+        <result column="trigger_value" property="triggerValue"/>
+        <result column="retry_count" property="retryCount"/>
+        <result column="send_time" property="sendTime"/>
+        <result column="error_message" property="errorMessage"/>
+        <result column="created_time" property="createdTime"/>
+        <result column="updated_time" property="updatedTime"/>
+        <result column="deleted" property="deleted"/>
+    </resultMap>
+
+</mapper>

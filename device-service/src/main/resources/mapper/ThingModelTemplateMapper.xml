@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.iotplatform.device.infrastructure.mapper.ThingModelTemplateMapper">
+
+    <resultMap id="BaseResultMap" type="com.iotplatform.device.domain.entity.ThingModelTemplate">
+        <id column="id" property="id"/>
+        <result column="category" property="category"/>
+        <result column="name" property="name"/>
+        <result column="identifier" property="identifier"/>
+        <result column="data_type" property="dataType"/>
+        <result column="type" property="type"/>
+        <result column="unit" property="unit"/>
+        <result column="min_value" property="minValue"/>
+        <result column="max_value" property="maxValue"/>
+        <result column="step" property="step"/>
+        <result column="default_value" property="defaultValue"/>
+        <result column="description" property="description"/>
+        <result column="is_fault" property="isFault"/>
+        <result column="sort_order" property="sortOrder"/>
+        <result column="created_time" property="createdTime"/>
+    </resultMap>
+
+</mapper>
