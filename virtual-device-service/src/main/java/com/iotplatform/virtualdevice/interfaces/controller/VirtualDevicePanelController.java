@@ -1,5 +1,6 @@
 package com.iotplatform.virtualdevice.interfaces.controller;
 
+import com.iotplatform.virtualdevice.application.client.DeviceServiceClient;
 import com.iotplatform.virtualdevice.application.service.VirtualDeviceManager;
 import com.iotplatform.virtualdevice.application.service.VirtualDeviceStatusSyncService;
 import com.iotplatform.virtualdevice.domain.entity.VirtualDeviceInstance;
@@ -8,7 +9,9 @@ import com.iotplatform.virtualdevice.interfaces.dto.VirtualDevicePanelVO;
 import com.iotplatform.framework.common.result.Result;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.client.RestTemplate;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -28,6 +31,9 @@ public class VirtualDevicePanelController {
 
     private final VirtualDeviceManager virtualDeviceManager;
     private final VirtualDeviceStatusSyncService statusSyncService;
+
+    @Value("${device-service.url:http://localhost:8084}")
+    private String deviceServiceUrl;
 
     /**
      * 获取虚拟设备面板数据
@@ -56,6 +62,8 @@ public class VirtualDevicePanelController {
         vo.setProtocol(instance.getProtocol());
         vo.setStatus(instance.getStatus());
         vo.setIsRunning(instance.getIsRunning());
+        vo.setReportMode(instance.getReportMode() != null ? instance.getReportMode() : "AUTO");
+        vo.setReportIntervalSeconds(instance.getReportIntervalSeconds() != null ? instance.getReportIntervalSeconds() : 5);
 
         // 从远程获取当前属性值
         Map<String, Object> remoteStatus = statusSyncService.getRemoteStatus(instance.getDeviceId());
@@ -67,8 +75,30 @@ public class VirtualDevicePanelController {
             vo.setCurrentValues(new HashMap<>());
         }
 
-        // 分类物模型
+        // 分类物模型：实例尚未通过 MQTT 收到物模型推送时（thingModels 为空），
+        // 回退到 device-service 拉取产品级物模型定义，保证下发/展示面板有数据
         List<ThingModelDTO> thingModels = instance.getThingModels();
+        if (thingModels == null || thingModels.isEmpty()) {
+            // 实例可能未存全 productId（旧实例），缺失时用 deviceId 反查配置补出 productId
+            String productId = instance.getProductId();
+            try {
+                DeviceServiceClient client = new DeviceServiceClient(new RestTemplate());
+                if (productId == null || productId.isEmpty()) {
+                    var config = client.getVirtualDeviceConfig(instance.getDeviceId(), deviceServiceUrl);
+                    productId = config == null ? null : config.getProductId();
+                    if (productId != null) {
+                        vo.setProductId(productId);
+                    }
+                }
+                if (productId != null && !productId.isEmpty()) {
+                    thingModels = client.getThingModels(productId, deviceServiceUrl);
+                    log.info("实例无物模型，已从 device-service 回退加载: productId={}, count={}",
+                            productId, thingModels == null ? 0 : thingModels.size());
+                }
+            } catch (Exception e) {
+                log.warn("回退加载产品物模型失败, deviceId={}, error={}", instance.getDeviceId(), e.getMessage());
+            }
+        }
         if (thingModels == null) {
             thingModels = new ArrayList<>();
         }
@@ -109,6 +139,7 @@ public class VirtualDevicePanelController {
         vo.setStep(tm.getStep());
         vo.setDefaultValue(tm.getDefaultValue());
         vo.setDataTransferType(tm.getDataTransferType());
+        vo.setEnumValues(tm.getEnumValues());
         return vo;
     }
 

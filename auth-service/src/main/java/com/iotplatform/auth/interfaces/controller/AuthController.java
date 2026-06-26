@@ -66,7 +66,7 @@ public class AuthController {
      * 刷新Token
      */
     @PostMapping("/refresh")
-    public Result<LoginVO> refreshToken(@RequestParam String refreshToken) {
+    public Result<LoginVO> refreshToken(@RequestParam("refreshToken") String refreshToken) {
         LoginVO loginVO = authService.refreshToken(refreshToken);
         return Result.success(loginVO);
     }

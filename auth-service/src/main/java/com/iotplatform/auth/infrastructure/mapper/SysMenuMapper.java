@@ -24,17 +24,17 @@ public interface SysMenuMapper extends BaseMapper<SysMenu> {
     /**
      * 根据父ID查询子菜单
      */
-    List<SysMenu> selectByParentId(@Param("parentId") String parentId);
+    List<SysMenu> selectByParentId(@Param("parentId") Long parentId);
 
     /**
      * 根据角色ID查询菜单列表
      */
-    List<SysMenu> selectByRoleId(@Param("roleId") String roleId);
+    List<SysMenu> selectByRoleId(@Param("roleId") Long roleId);
 
     /**
      * 根据用户ID查询菜单树
      */
-    List<SysMenu> selectMenuTreeByUserId(@Param("userId") String userId);
+    List<SysMenu> selectMenuTreeByUserId(@Param("userId") Long userId);
 
     /**
      * 根据权限代码列表查询菜单

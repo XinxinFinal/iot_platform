@@ -36,6 +36,12 @@ public class VirtualDevicePanelVO {
     /** 是否运行中 */
     private Boolean isRunning;
 
+    /** 上报模式：AUTO/MANUAL */
+    private String reportMode;
+
+    /** 自动上报间隔（秒） */
+    private Integer reportIntervalSeconds;
+
     /** 属性列表 */
     private List<PropertyVO> properties;
 
@@ -63,6 +69,7 @@ public class VirtualDevicePanelVO {
         private Double step;
         private String defaultValue;
         private String dataTransferType;  // BOTH/UP_ONLY/DOWN_ONLY
+        private String enumValues;        // 枚举值(JSON), 如 [{"label":"开启","value":1}]
         private String reportStrategy;
         private Integer reportInterval;
         private Object currentValue;

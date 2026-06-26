@@ -19,8 +19,8 @@
         <result column="sort_order" property="sortOrder"/>
         <result column="tenant_visible" property="tenantVisible"/>
         <result column="status" property="status"/>
-        <result column="created_at" property="createdAt"/>
-        <result column="updated_at" property="updatedAt"/>
+        <result column="created_time" property="createdTime"/>
+        <result column="updated_time" property="updatedTime"/>
         <result column="deleted" property="deleted"/>
     </resultMap>
 

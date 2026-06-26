@@ -18,9 +18,9 @@ public class SysRole implements Serializable {
 
     private static final long serialVersionUID = 1L;
 
-    /** 角色ID */
-    @TableId(type = AssignType.ASSIGN_ID)
-    private String id;
+    /** 角色ID (雪花算法生成) */
+    @TableId
+    private Long id;
 
     /** 角色代码 */
     private String roleCode;
@@ -39,11 +39,11 @@ public class SysRole implements Serializable {
 
     /** 创建时间 */
     @TableField(fill = FieldFill.INSERT)
-    private LocalDateTime createdAt;
+    private LocalDateTime createdTime;
 
     /** 更新时间 */
     @TableField(fill = FieldFill.INSERT_UPDATE)
-    private LocalDateTime updatedAt;
+    private LocalDateTime updatedTime;
 
     /** 删除标记 */
     @TableLogic

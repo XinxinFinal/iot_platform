@@ -15,7 +15,7 @@ public interface SysMenuRepository {
     /**
      * 根据ID查询
      */
-    SysMenu findById(String id);
+    SysMenu findById(Long id);
 
     /**
      * 查询所有菜单
@@ -30,17 +30,17 @@ public interface SysMenuRepository {
     /**
      * 根据父ID查询子菜单
      */
-    List<SysMenu> findByParentId(String parentId);
+    List<SysMenu> findByParentId(Long parentId);
 
     /**
      * 根据角色ID查询菜单列表
      */
-    List<SysMenu> findByRoleId(String roleId);
+    List<SysMenu> findByRoleId(Long roleId);
 
     /**
      * 根据用户ID查询菜单树
      */
-    List<SysMenu> findMenuTreeByUserId(String userId);
+    List<SysMenu> findMenuTreeByUserId(Long userId);
 
     /**
      * 根据权限代码列表查询菜单
@@ -60,5 +60,5 @@ public interface SysMenuRepository {
     /**
      * 删除菜单
      */
-    void deleteById(String id);
+    void deleteById(Long id);
 }

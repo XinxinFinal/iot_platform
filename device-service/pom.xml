@@ -36,10 +36,6 @@
             <groupId>com.iotplatform</groupId>
             <artifactId>iot-platform-framework-security</artifactId>
         </dependency>
-        <dependency>
-            <groupId>com.iotplatform</groupId>
-            <artifactId>iot-platform-framework-web</artifactId>
-        </dependency>
 
         <!-- Nacos Discovery -->
         <dependency>
@@ -96,12 +92,31 @@
             <artifactId>fastjson2</artifactId>
         </dependency>
 
+        <!-- MQTT (Eclipse Paho v5) - 订阅EMQX系统事件 + 下发物模型 -->
+        <dependency>
+            <groupId>org.eclipse.paho</groupId>
+            <artifactId>org.eclipse.paho.mqttv5.client</artifactId>
+        </dependency>
+
         <!-- Test -->
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-test</artifactId>
             <scope>test</scope>
         </dependency>
+            <!-- 基础提供者 -->
+            <dependency>
+                <groupId>org.bouncycastle</groupId>
+                <artifactId>bcprov-jdk15to18</artifactId>
+                <version>1.78</version>
+            </dependency>
+
+            <!-- PKIX 扩展（如需处理证书、CMS等） -->
+            <dependency>
+                <groupId>org.bouncycastle</groupId>
+                <artifactId>bcpkix-jdk15to18</artifactId>
+                <version>1.78</version>
+            </dependency>
     </dependencies>
 
     <build>

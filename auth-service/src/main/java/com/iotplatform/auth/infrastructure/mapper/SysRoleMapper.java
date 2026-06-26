@@ -24,5 +24,5 @@ public interface SysRoleMapper extends BaseMapper<SysRole> {
     /**
      * 根据用户ID查询角色列表
      */
-    List<SysRole> selectByUserId(@Param("userId") String userId);
+    List<SysRole> selectByUserId(@Param("userId") Long userId);
 }

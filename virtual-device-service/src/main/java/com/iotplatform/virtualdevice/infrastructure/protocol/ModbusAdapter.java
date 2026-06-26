@@ -50,12 +50,13 @@ public class ModbusAdapter implements DeviceProtocolAdapter {
     }
 
     @Override
-    public void reportAttrBatch(List<AttrReportData> attrList) {
+    public String reportAttrBatch(List<AttrReportData> attrList) {
         if (!connected) {
             log.warn("Modbus 未连接，无法批量上报属性");
-            return;
+            return null;
         }
         log.info("Modbus 批量上报属性(模拟): count={}", attrList.size());
+        return null;
     }
 
     @Override
@@ -83,5 +84,10 @@ public class ModbusAdapter implements DeviceProtocolAdapter {
     @Override
     public boolean isConnected() {
         return connected;
+    }
+
+    @Override
+    public void onThingModel(ThingModelCallback callback) {
+        log.info("Modbus 不支持物模型订阅(模拟): deviceId={}", deviceId);
     }
 }

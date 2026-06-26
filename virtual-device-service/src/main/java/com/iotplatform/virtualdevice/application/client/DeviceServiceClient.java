@@ -1,8 +1,11 @@
 package com.iotplatform.virtualdevice.application.client;
 
+import com.fasterxml.jackson.core.type.TypeReference;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.iotplatform.virtualdevice.interfaces.dto.CredentialsResponse;
 import com.iotplatform.virtualdevice.interfaces.dto.ProvisionTokenResponse;
 import com.iotplatform.virtualdevice.interfaces.dto.ThingModelDTO;
+import com.iotplatform.virtualdevice.interfaces.dto.TopicConfigDTO;
 import com.iotplatform.virtualdevice.interfaces.dto.VirtualDeviceConfigDTO;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpEntity;
@@ -11,6 +14,7 @@ import org.springframework.http.MediaType;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestTemplate;
 
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -31,10 +35,21 @@ public class DeviceServiceClient {
      * 获取虚拟设备配置
      */
     public VirtualDeviceConfigDTO getVirtualDeviceConfig(String deviceId, String deviceServiceUrl) {
-        String url = String.format("%s/devices/%s/virtual/config", deviceServiceUrl, deviceId);
+        // 注意：路径含 /api/v1，且返回 Result{code,message,data} 包装
+        String url = String.format("%s/api/v1/devices/%s/virtual/config", deviceServiceUrl, deviceId);
         log.info("获取虚拟设备配置, url={}", url);
         try {
-            return restTemplate.getForObject(url, VirtualDeviceConfigDTO.class);
+            Map<String, Object> response = restTemplate.getForObject(url, Map.class);
+            if (response == null || !"200".equals(String.valueOf(response.get("code")))) {
+                throw new RuntimeException("获取虚拟设备配置失败: " + response);
+            }
+            Object data = response.get("data");
+            if (data == null) {
+                throw new RuntimeException("虚拟设备配置不存在: " + deviceId);
+            }
+            ObjectMapper mapper = new ObjectMapper();
+            mapper.configure(com.fasterxml.jackson.databind.DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
+            return mapper.convertValue(data, VirtualDeviceConfigDTO.class);
         } catch (Exception e) {
             log.error("获取虚拟设备配置失败, deviceId={}, error={}", deviceId, e.getMessage());
             throw new RuntimeException("获取虚拟设备配置失败: " + e.getMessage());
@@ -46,13 +61,25 @@ public class DeviceServiceClient {
      */
     @SuppressWarnings("unchecked")
     public List<ThingModelDTO> getThingModels(String productId, String deviceServiceUrl) {
-        String url = String.format("%s/products/%s/thing-models", deviceServiceUrl, productId);
+        // 注意：device-service 接口路径含 /api/v1，且返回 Result{code,message,data} 包装
+        String url = String.format("%s/api/v1/products/%s/thing-models", deviceServiceUrl, productId);
         log.info("获取产品物模型, url={}", url);
         try {
-            return restTemplate.getForObject(url, List.class);
+            Map<String, Object> response = restTemplate.getForObject(url, Map.class);
+            if (response == null || !"200".equals(String.valueOf(response.get("code")))) {
+                log.warn("获取产品物模型返回异常: {}", response);
+                return new java.util.ArrayList<>();
+            }
+            Object data = response.get("data");
+            if (data == null) {
+                return new java.util.ArrayList<>();
+            }
+            ObjectMapper mapper = new ObjectMapper();
+            mapper.configure(com.fasterxml.jackson.databind.DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
+            return mapper.convertValue(data, new TypeReference<List<ThingModelDTO>>() {});
         } catch (Exception e) {
             log.error("获取产品物模型失败, productId={}, error={}", productId, e.getMessage());
-            throw new RuntimeException("获取产品物模型失败: " + e.getMessage());
+            return new java.util.ArrayList<>();
         }
     }
 
@@ -161,6 +188,26 @@ public class DeviceServiceClient {
     }
 
     /**
+     * 获取设备密钥（阿里三要素，供虚拟设备模拟连接用）
+     * @return {productKey, deviceName, deviceSecret, brokerHost, brokerPort}
+     */
+    @SuppressWarnings("unchecked")
+    public Map<String, Object> getDeviceSecret(String deviceId, String deviceServiceUrl) {
+        String url = String.format("%s/api/v1/devices/%s/secret", deviceServiceUrl, deviceId);
+        log.info("获取设备密钥, url={}", url);
+        try {
+            Map<String, Object> response = restTemplate.getForObject(url, Map.class);
+            if (response != null && "200".equals(String.valueOf(response.get("code")))) {
+                return (Map<String, Object>) response.get("data");
+            }
+            throw new RuntimeException("获取设备密钥失败: " + response);
+        } catch (Exception e) {
+            log.error("获取设备密钥失败, deviceId={}, error={}", deviceId, e.getMessage());
+            throw new RuntimeException("获取设备密钥失败: " + e.getMessage());
+        }
+    }
+
+    /**
      * 换取设备凭证
      */
     public CredentialsResponse exchangeCredentials(String deviceId, String token, String sign, String deviceServiceUrl) {
@@ -182,6 +229,27 @@ public class DeviceServiceClient {
         } catch (Exception e) {
             log.error("换取设备凭证失败, deviceId={}, error={}", deviceId, e.getMessage());
             throw new RuntimeException("换取设备凭证失败: " + e.getMessage());
+        }
+    }
+
+    /**
+     * 获取设备本地Topic配置
+     */
+    public List<TopicConfigDTO> getLocalTopicConfig(String deviceId, String deviceServiceUrl) {
+        String url = String.format("%s/api/v1/devices/%s/local-topic-config", deviceServiceUrl, deviceId);
+        log.info("获取设备本地Topic配置, url={}", url);
+        try {
+            RestTemplate restTemplate = new RestTemplate();
+            String response = restTemplate.getForObject(url, String.class);
+            ObjectMapper mapper = new ObjectMapper();
+            Map<String, Object> responseMap = mapper.readValue(response, new TypeReference<Map<String, Object>>() {});
+            if (responseMap != null && "200".equals(String.valueOf(responseMap.get("code")))) {
+                return mapper.convertValue(responseMap.get("data"), new TypeReference<List<TopicConfigDTO>>() {});
+            }
+            throw new RuntimeException("获取设备本地Topic配置失败: " + responseMap);
+        } catch (Exception e) {
+            log.error("获取设备本地Topic配置失败, deviceId={}, error={}", deviceId, e.getMessage());
+            throw new RuntimeException("获取设备本地Topic配置失败: " + e.getMessage());
         }
     }
 

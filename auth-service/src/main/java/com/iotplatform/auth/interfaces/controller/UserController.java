@@ -42,7 +42,7 @@ public class UserController {
      */
     @PutMapping("/{id}")
     public Result<UserVO> updateUser(
-            @PathVariable String id,
+            @PathVariable("id") Long id,
             @Valid @RequestBody UpdateUserCommand command) {
         UserVO userVO = userService.updateUser(id, command);
         return Result.success(userVO);
@@ -52,7 +52,7 @@ public class UserController {
      * 删除用户
      */
     @DeleteMapping("/{id}")
-    public Result<Void> deleteUser(@PathVariable String id) {
+    public Result<Void> deleteUser(@PathVariable("id") Long id) {
         userService.deleteUser(id);
         return Result.success();
     }
@@ -61,7 +61,7 @@ public class UserController {
      * 获取用户详情
      */
     @GetMapping("/{id}")
-    public Result<UserVO> getUserById(@PathVariable String id) {
+    public Result<UserVO> getUserById(@PathVariable("id") Long id) {
         UserVO userVO = userService.getUserById(id);
         return Result.success(userVO);
     }
@@ -80,8 +80,8 @@ public class UserController {
      */
     @PutMapping("/{id}/password")
     public Result<Void> resetPassword(
-            @PathVariable String id,
-            @RequestParam String newPassword) {
+            @PathVariable("id") Long id,
+            @RequestParam("newPassword") String newPassword) {
         userService.resetPassword(id, newPassword);
         return Result.success();
     }
@@ -91,8 +91,8 @@ public class UserController {
      */
     @PutMapping("/{id}/roles")
     public Result<Void> assignRoles(
-            @PathVariable String id,
-            @RequestBody List<String> roleIds) {
+            @PathVariable("id") Long id,
+            @RequestBody List<Long> roleIds) {
         userService.assignRoles(id, roleIds);
         return Result.success();
     }

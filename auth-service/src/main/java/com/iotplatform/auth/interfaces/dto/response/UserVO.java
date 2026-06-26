@@ -20,8 +20,8 @@ import java.util.List;
 @AllArgsConstructor
 public class UserVO {
 
-    /** 用户ID */
-    private String id;
+    /** 用户ID (雪花算法生成) */
+    private Long id;
 
     /** 用户名 */
     private String username;
@@ -54,5 +54,5 @@ public class UserVO {
     private String lastLoginIp;
 
     /** 创建时间 */
-    private LocalDateTime createdAt;
+    private LocalDateTime createdTime;
 }

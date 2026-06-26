@@ -10,8 +10,8 @@
         <result column="description" property="description"/>
         <result column="status" property="status"/>
         <result column="tenant_id" property="tenantId"/>
-        <result column="created_at" property="createdAt"/>
-        <result column="updated_at" property="updatedAt"/>
+        <result column="created_time" property="createdTime"/>
+        <result column="updated_time" property="updatedTime"/>
         <result column="deleted" property="deleted"/>
     </resultMap>
 

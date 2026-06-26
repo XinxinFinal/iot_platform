@@ -3,6 +3,7 @@ package com.iotplatform.auth.infrastructure.repository;
 import com.iotplatform.auth.domain.entity.SysUser;
 import com.iotplatform.auth.domain.repository.SysUserRepository;
 import com.iotplatform.auth.infrastructure.mapper.SysUserMapper;
+import com.iotplatform.framework.common.util.IdGenerator;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Repository;
 
@@ -21,7 +22,7 @@ public class SysUserRepositoryImpl implements SysUserRepository {
     private final SysUserMapper sysUserMapper;
 
     @Override
-    public SysUser findById(String id) {
+    public SysUser findById(Long id) {
         return sysUserMapper.selectById(id);
     }
 
@@ -42,6 +43,9 @@ public class SysUserRepositoryImpl implements SysUserRepository {
 
     @Override
     public SysUser save(SysUser user) {
+        if (user.getId() == null) {
+            user.setId(IdGenerator.nextId());
+        }
         sysUserMapper.insert(user);
         return user;
     }
@@ -53,12 +57,12 @@ public class SysUserRepositoryImpl implements SysUserRepository {
     }
 
     @Override
-    public void deleteById(String id) {
+    public void deleteById(Long id) {
         sysUserMapper.deleteById(id);
     }
 
     @Override
-    public List<SysUser> findByUsernameList(List<String> usernames) {
+    public List<SysUser> findByUsernameList(List<Long> usernames) {
         if (usernames == null || usernames.isEmpty()) {
             return List.of();
         }

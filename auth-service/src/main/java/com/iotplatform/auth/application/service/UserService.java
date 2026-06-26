@@ -8,16 +8,17 @@ import com.iotplatform.auth.domain.entity.SysUser;
 import com.iotplatform.auth.domain.entity.SysUserRole;
 import com.iotplatform.auth.domain.repository.SysRoleRepository;
 import com.iotplatform.auth.domain.repository.SysUserRepository;
+import com.iotplatform.auth.domain.repository.SysUserRoleRepository;
 import com.iotplatform.auth.infrastructure.mapper.SysUserMapper;
+import com.iotplatform.auth.interfaces.dto.request.CreateUserCommand;
+import com.iotplatform.auth.interfaces.dto.request.UpdateUserCommand;
+import com.iotplatform.auth.interfaces.dto.request.UserQuery;
+import com.iotplatform.auth.interfaces.dto.response.UserVO;
 import com.iotplatform.framework.common.exception.BusinessException;
 import com.iotplatform.framework.common.exception.ResourceNotFoundException;
 import com.iotplatform.framework.common.result.PageResult;
 import com.iotplatform.framework.common.result.ResultCode;
 import com.iotplatform.framework.common.util.IdGenerator;
-import com.iotplatform.auth.interfaces.dto.request.CreateUserCommand;
-import com.iotplatform.auth.interfaces.dto.request.UpdateUserCommand;
-import com.iotplatform.auth.interfaces.dto.request.UserQuery;
-import com.iotplatform.auth.interfaces.dto.response.UserVO;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -28,7 +29,6 @@ import org.springframework.util.DigestUtils;
 import org.springframework.util.StringUtils;
 
 import java.nio.charset.StandardCharsets;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -45,6 +45,7 @@ public class UserService {
 
     private final SysUserRepository sysUserRepository;
     private final SysRoleRepository sysRoleRepository;
+    private final SysUserRoleRepository sysUserRoleRepository;
 
     @Lazy
     @Autowired
@@ -67,7 +68,7 @@ public class UserService {
 
         // 构建用户实体
         SysUser user = new SysUser();
-        user.setId(IdGenerator.nextIdStr());
+        user.setId(IdGenerator.nextId());
         user.setUsername(command.getUsername());
         user.setPassword(encryptPassword(command.getPassword()));
         user.setNickname(command.getNickname());
@@ -92,10 +93,10 @@ public class UserService {
      * 更新用户
      */
     @Transactional(rollbackFor = Exception.class)
-    public UserVO updateUser(String userId, UpdateUserCommand command) {
+    public UserVO updateUser(Long userId, UpdateUserCommand command) {
         SysUser user = sysUserRepository.findById(userId);
         if (user == null) {
-            throw new ResourceNotFoundException("用户", userId);
+            throw new ResourceNotFoundException("用户", String.valueOf(userId));
         }
 
         // 更新字段
@@ -106,7 +107,7 @@ public class UserService {
             // 检查手机号唯一性
             SysUser existUser = sysUserRepository.findByPhone(command.getPhone());
             if (existUser != null && !existUser.getId().equals(userId)) {
-                throw new BusinessException(ResultCode.VALIDATION_FAILED, "手机号已被使用");
+                throw new BusinessException(ResultCode.VALIDATION_FAILED.getCode(), "手机号已被使用");
             }
             user.setPhone(command.getPhone());
         }
@@ -129,10 +130,10 @@ public class UserService {
      * 删除用户
      */
     @Transactional(rollbackFor = Exception.class)
-    public void deleteUser(String userId) {
+    public void deleteUser(Long userId) {
         SysUser user = sysUserRepository.findById(userId);
         if (user == null) {
-            throw new ResourceNotFoundException("用户", userId);
+            throw new ResourceNotFoundException("用户", String.valueOf(userId));
         }
 
         // 不能删除超级管理员
@@ -140,8 +141,10 @@ public class UserService {
             throw new BusinessException(ResultCode.BUSINESS_ERROR, "不能删除超级管理员");
         }
 
+        // 删除用户角色关联
+        sysUserRoleRepository.deleteByUserId(userId);
+        // 删除用户
         sysUserRepository.deleteById(userId);
-        // TODO: 删除用户角色关联
         log.info("删除用户成功: userId={}", userId);
     }
 
@@ -149,10 +152,10 @@ public class UserService {
      * 重置密码
      */
     @Transactional(rollbackFor = Exception.class)
-    public void resetPassword(String userId, String newPassword) {
+    public void resetPassword(Long userId, String newPassword) {
         SysUser user = sysUserRepository.findById(userId);
         if (user == null) {
-            throw new ResourceNotFoundException("用户", userId);
+            throw new ResourceNotFoundException("用户", String.valueOf(userId));
         }
 
         user.setPassword(encryptPassword(newPassword));
@@ -164,25 +167,38 @@ public class UserService {
      * 分配角色
      */
     @Transactional(rollbackFor = Exception.class)
-    public void assignRoles(String userId, List<String> roleIds) {
+    public void assignRoles(Long userId, List<Long> roleIds) {
         SysUser user = sysUserRepository.findById(userId);
         if (user == null) {
-            throw new ResourceNotFoundException("用户", userId);
+            throw new ResourceNotFoundException("用户", String.valueOf(userId));
         }
 
-        // TODO: 实现用户角色关联
         // 1. 删除现有角色关联
+        sysUserRoleRepository.deleteByUserId(userId);
+
         // 2. 添加新角色关联
+        if (roleIds != null && !roleIds.isEmpty()) {
+            List<SysUserRole> userRoles = roleIds.stream()
+                    .map(roleId -> {
+                        SysUserRole userRole = new SysUserRole();
+                        userRole.setUserId(userId);
+                        userRole.setRoleId(roleId);
+                        return userRole;
+                    })
+                    .collect(Collectors.toList());
+            sysUserRoleRepository.batchSave(userRoles);
+        }
+
         log.info("分配角色成功: userId={}, roleIds={}", userId, roleIds);
     }
 
     /**
      * 获取用户详情
      */
-    public UserVO getUserById(String userId) {
+    public UserVO getUserById(Long userId) {
         SysUser user = sysUserRepository.findById(userId);
         if (user == null) {
-            throw new ResourceNotFoundException("用户", userId);
+            throw new ResourceNotFoundException("用户", String.valueOf(userId));
         }
         return convertToUserVO(user);
     }
@@ -250,7 +266,7 @@ public class UserService {
                 .roles(roleNames)
                 .lastLoginTime(user.getLastLoginTime())
                 .lastLoginIp(user.getLastLoginIp())
-                .createdAt(user.getCreatedAt())
+                .createdTime(user.getCreatedTime())
                 .build();
     }
 }

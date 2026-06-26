@@ -2,17 +2,16 @@ package com.iotplatform.auth.application.service;
 
 import com.iotplatform.auth.domain.entity.SysUser;
 import com.iotplatform.auth.domain.repository.SysUserRepository;
+import com.iotplatform.auth.interfaces.dto.request.LoginRequest;
+import com.iotplatform.auth.interfaces.dto.response.LoginVO;
+import com.iotplatform.auth.interfaces.dto.response.UserVO;
 import com.iotplatform.framework.common.constant.RedisKeyConstant;
 import com.iotplatform.framework.common.exception.BusinessException;
 import com.iotplatform.framework.common.exception.ResourceNotFoundException;
 import com.iotplatform.framework.common.exception.UnauthorizedException;
 import com.iotplatform.framework.common.result.ResultCode;
-import com.iotplatform.framework.common.util.JsonUtils;
-import com.iotplatform.framework.data.redis.RedisTemplateHelper;
+import com.iotplatform.framework.redis.RedisTemplateHelper;
 import com.iotplatform.framework.security.jwt.JwtTokenProvider;
-import com.iotplatform.auth.interfaces.dto.request.LoginRequest;
-import com.iotplatform.auth.interfaces.dto.response.LoginVO;
-import com.iotplatform.auth.interfaces.dto.response.UserVO;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
@@ -21,9 +20,7 @@ import org.springframework.util.DigestUtils;
 import org.springframework.util.StringUtils;
 
 import java.nio.charset.StandardCharsets;
-import java.time.Duration;
 import java.util.HashMap;
-import java.util.List;
 import java.util.Map;
 import java.util.concurrent.TimeUnit;
 
@@ -63,7 +60,7 @@ public class AuthService {
 
         // 检查用户状态
         if ("DISABLED".equals(user.getStatus())) {
-            throw new BusinessException(ResultCode.USER_DISABLED);
+            throw new BusinessException(ResultCode.USER_DISABLED.getCode(), ResultCode.USER_DISABLED.getMessage());
         }
 
         // 生成Token
@@ -71,8 +68,8 @@ public class AuthService {
         claims.put("username", user.getUsername());
         claims.put("tenantId", user.getTenantId());
 
-        String accessToken = jwtTokenProvider.generateToken(user.getId(), user.getUsername(), claims);
-        String refreshToken = jwtTokenProvider.generateRefreshToken(user.getId());
+        String accessToken = jwtTokenProvider.generateToken(String.valueOf(user.getId()), user.getUsername(), claims);
+        String refreshToken = jwtTokenProvider.generateRefreshToken(String.valueOf(user.getId()));
 
         // 更新登录信息
         user.setLastLoginTime(java.time.LocalDateTime.now());
@@ -81,7 +78,7 @@ public class AuthService {
 
         // 缓存用户信息
         redisTemplateHelper.setObject(
-                RedisKeyConstant.getUserInfoKey(user.getId()),
+                RedisKeyConstant.getUserInfoKey(String.valueOf(user.getId())),
                 user,
                 jwtExpiration,
                 TimeUnit.MILLISECONDS
@@ -134,7 +131,7 @@ public class AuthService {
         }
 
         // 从数据库获取
-        SysUser user = sysUserRepository.findById(userId);
+        SysUser user = sysUserRepository.findById(Long.parseLong(userId));
         if (user == null) {
             throw new ResourceNotFoundException("用户", userId);
         }
@@ -164,7 +161,7 @@ public class AuthService {
         }
 
         String userId = jwtTokenProvider.getUserIdFromToken(refreshToken);
-        SysUser user = sysUserRepository.findById(userId);
+        SysUser user = sysUserRepository.findById(Long.parseLong(userId));
 
         if (user == null) {
             throw new ResourceNotFoundException("用户", userId);
@@ -175,8 +172,8 @@ public class AuthService {
         claims.put("username", user.getUsername());
         claims.put("tenantId", user.getTenantId());
 
-        String newAccessToken = jwtTokenProvider.generateToken(user.getId(), user.getUsername(), claims);
-        String newRefreshToken = jwtTokenProvider.generateRefreshToken(user.getId());
+        String newAccessToken = jwtTokenProvider.generateToken(String.valueOf(user.getId()), user.getUsername(), claims);
+        String newRefreshToken = jwtTokenProvider.generateRefreshToken(String.valueOf(user.getId()));
 
         return LoginVO.builder()
                 .accessToken(newAccessToken)
@@ -210,7 +207,7 @@ public class AuthService {
                 .tenantId(user.getTenantId())
                 .lastLoginTime(user.getLastLoginTime())
                 .lastLoginIp(user.getLastLoginIp())
-                .createdAt(user.getCreatedAt())
+                .createdTime(user.getCreatedTime())
                 .build();
     }
 }

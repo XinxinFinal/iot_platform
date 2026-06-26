@@ -19,11 +19,11 @@ import java.util.List;
 @AllArgsConstructor
 public class MenuTreeVO {
 
-    /** 菜单ID */
-    private String id;
+    /** 菜单ID (雪花算法生成) */
+    private Long id;
 
-    /** 父菜单ID */
-    private String parentId;
+    /** 父菜单ID (雪花算法生成) */
+    private Long parentId;
 
     /** 菜单代码 */
     private String menuCode;

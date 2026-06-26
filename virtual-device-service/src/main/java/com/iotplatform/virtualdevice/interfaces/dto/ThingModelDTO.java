@@ -46,4 +46,7 @@ public class ThingModelDTO {
 
     /** 数据传输类型：BOTH/UP_ONLY/DOWN_ONLY */
     private String dataTransferType;
+
+    /** 枚举值（JSON格式，如：[{"label":"开启","value":1}]） */
+    private String enumValues;
 }

@@ -3,6 +3,7 @@ package com.iotplatform.auth.infrastructure.repository;
 import com.iotplatform.auth.domain.entity.SysMenu;
 import com.iotplatform.auth.domain.repository.SysMenuRepository;
 import com.iotplatform.auth.infrastructure.mapper.SysMenuMapper;
+import com.iotplatform.framework.common.util.IdGenerator;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Repository;
 
@@ -21,7 +22,7 @@ public class SysMenuRepositoryImpl implements SysMenuRepository {
     private final SysMenuMapper sysMenuMapper;
 
     @Override
-    public SysMenu findById(String id) {
+    public SysMenu findById(Long id) {
         return sysMenuMapper.selectById(id);
     }
 
@@ -36,17 +37,17 @@ public class SysMenuRepositoryImpl implements SysMenuRepository {
     }
 
     @Override
-    public List<SysMenu> findByParentId(String parentId) {
+    public List<SysMenu> findByParentId(Long parentId) {
         return sysMenuMapper.selectByParentId(parentId);
     }
 
     @Override
-    public List<SysMenu> findByRoleId(String roleId) {
+    public List<SysMenu> findByRoleId(Long roleId) {
         return sysMenuMapper.selectByRoleId(roleId);
     }
 
     @Override
-    public List<SysMenu> findMenuTreeByUserId(String userId) {
+    public List<SysMenu> findMenuTreeByUserId(Long userId) {
         return sysMenuMapper.selectMenuTreeByUserId(userId);
     }
 
@@ -60,6 +61,9 @@ public class SysMenuRepositoryImpl implements SysMenuRepository {
 
     @Override
     public SysMenu save(SysMenu menu) {
+        if (menu.getId() == null) {
+            menu.setId(IdGenerator.nextId());
+        }
         sysMenuMapper.insert(menu);
         return menu;
     }
@@ -71,7 +75,7 @@ public class SysMenuRepositoryImpl implements SysMenuRepository {
     }
 
     @Override
-    public void deleteById(String id) {
+    public void deleteById(Long id) {
         sysMenuMapper.deleteById(id);
     }
 }

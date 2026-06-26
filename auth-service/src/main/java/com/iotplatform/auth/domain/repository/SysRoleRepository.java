@@ -15,7 +15,7 @@ public interface SysRoleRepository {
     /**
      * 根据ID查询
      */
-    SysRole findById(String id);
+    SysRole findById(Long id);
 
     /**
      * 根据角色代码查询
@@ -30,7 +30,7 @@ public interface SysRoleRepository {
     /**
      * 根据用户ID查询角色列表
      */
-    List<SysRole> findByUserId(String userId);
+    List<SysRole> findByUserId(Long userId);
 
     /**
      * 保存角色
@@ -45,5 +45,5 @@ public interface SysRoleRepository {
     /**
      * 删除角色
      */
-    void deleteById(String id);
+    void deleteById(Long id);
 }

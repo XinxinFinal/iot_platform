@@ -37,5 +37,5 @@ public class CreateUserCommand {
     private Long tenantId;
 
     /** 角色ID列表 */
-    private java.util.List<String> roleIds;
+    private java.util.List<Long> roleIds;
 }

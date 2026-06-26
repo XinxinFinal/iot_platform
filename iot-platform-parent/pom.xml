@@ -4,21 +4,29 @@
 
     <groupId>com.iotplatform</groupId>
     <artifactId>iot-platform-parent</artifactId>
-    <version>${iot.platform.version}</version>
+    <version>1.0.0-SNAPSHOT</version>
     <packaging>pom</packaging>
 
     <name>IoT Platform Parent</name>
     <description>IoT平台父POM，统一管理依赖版本</description>
 
     <properties>
+        <!-- 项目版本 -->
+        <iot.platform.version>1.0.0-SNAPSHOT</iot.platform.version>
+
+        <!-- JDK 版本 -->
+        <java.version>17</java.version>
+        <maven.compiler.source>17</maven.compiler.source>
+        <maven.compiler.target>17</maven.compiler.target>
+
         <!-- Spring Boot -->
         <spring-boot.version>3.5.0</spring-boot.version>
 
         <!-- Spring Cloud -->
-        <spring-cloud.version>2024.0.0</spring-cloud.version>
+        <spring-cloud.version>2025.0.0</spring-cloud.version>
 
         <!-- Spring Cloud Alibaba -->
-        <spring-cloud-alibaba.version>2024.0.0</spring-cloud-alibaba.version>
+        <spring-cloud-alibaba.version>2025.0.0.0</spring-cloud-alibaba.version>
 
         <!-- 数据库 -->
         <mysql.version>8.0.33</mysql.version>
@@ -27,14 +35,18 @@
 
         <!-- 缓存 -->
         <redis.version>3.2.0</redis.version>
+        <common-pool.version>2.12.0</common-pool.version>
         <redisson.version>3.27.2</redisson.version>
 
         <!-- 消息队列 -->
         <kafka.version>3.7.1</kafka.version>
 
+        <!-- AI -->
+        <spring-ai.version>1.0.0</spring-ai.version>
+
         <!-- 工具类 -->
         <hutool.version>5.8.26</hutool.version>
-        <fastjson2.version>2.0.47</fastjson2.version>
+        <fastjson2.version>2.0.62</fastjson2.version>
         <lombok.version>1.18.30</lombok.version>
         <guava.version>33.1.0-jre</guava.version>
 
@@ -47,10 +59,21 @@
         <!-- 校验 -->
         <validation-api.version>3.0.1</validation-api.version>
         <hibernate-validator.version>8.0.1.Final</hibernate-validator.version>
+        <netty-grpc.version>1.60.0</netty-grpc.version>
+        <javax.annotation.version>1.3.2</javax.annotation.version>
+        <californium.version>3.5.0</californium.version>
+        <paho-mqttv5.version>1.2.5</paho-mqttv5.version>
+
     </properties>
 
     <dependencyManagement>
         <!-- Spring Boot 依赖 -->
+        <dependencies>
+            <dependency>
+                <groupId>com.alibaba.fastjson2</groupId>
+                <artifactId>fastjson2</artifactId>
+                <version>${fastjson2.version}</version>
+            </dependency>
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-dependencies</artifactId>
@@ -64,6 +87,15 @@
             <groupId>org.springframework.cloud</groupId>
             <artifactId>spring-cloud-dependencies</artifactId>
             <version>${spring-cloud.version}</version>
+            <type>pom</type>
+            <scope>import</scope>
+        </dependency>
+
+        <!-- Spring AI BOM -->
+        <dependency>
+            <groupId>org.springframework.ai</groupId>
+            <artifactId>spring-ai-bom</artifactId>
+            <version>${spring-ai.version}</version>
             <type>pom</type>
             <scope>import</scope>
         </dependency>
@@ -102,7 +134,7 @@
         <dependency>
             <groupId>org.apache.commons</groupId>
             <artifactId>commons-pool2</artifactId>
-            <version>${redis.version}</version>
+            <version>${common-pool.version}</version>
         </dependency>
 
         <dependency>
@@ -166,5 +198,89 @@
             <artifactId>hibernate-validator</artifactId>
             <version>${hibernate-validator.version}</version>
         </dependency>
+            <dependency>
+                <groupId>io.grpc</groupId>
+                <artifactId>grpc-netty-shaded</artifactId>
+                <version>${netty-grpc.version}</version>
+            </dependency>
+
+            <dependency>
+                <groupId>io.grpc</groupId>
+                <artifactId>grpc-stub</artifactId>
+                <version>${netty-grpc.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>io.grpc</groupId>
+                <artifactId>grpc-protobuf</artifactId>
+                <version>${netty-grpc.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>javax.annotation</groupId>
+                <artifactId>javax.annotation-api</artifactId>
+                <version>${javax.annotation.version}</version>
+            </dependency>
+
+            <!-- 项目内部模块 -->
+            <dependency>
+                <groupId>com.iotplatform</groupId>
+                <artifactId>iot-platform-framework</artifactId>
+                <version>${iot.platform.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.iotplatform</groupId>
+                <artifactId>iot-platform-framework-common</artifactId>
+                <version>${iot.platform.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.iotplatform</groupId>
+                <artifactId>iot-platform-framework-redis</artifactId>
+                <version>${iot.platform.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.iotplatform</groupId>
+                <artifactId>iot-platform-framework-mybatis</artifactId>
+                <version>${iot.platform.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.iotplatform</groupId>
+                <artifactId>iot-platform-framework-security</artifactId>
+                <version>${iot.platform.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.iotplatform</groupId>
+                <artifactId>iot-platform-framework-rpc</artifactId>
+                <version>${iot.platform.version}</version>
+            </dependency>
+
+            <!-- MQTT (Eclipse Paho) -->
+            <dependency>
+                <groupId>org.eclipse.paho</groupId>
+                <artifactId>org.eclipse.paho.mqttv5.client</artifactId>
+                <version>${paho-mqttv5.version}</version>
+            </dependency>
+
+            <!-- CoAP (Eclipse Californium) -->
+            <dependency>
+                <groupId>org.eclipse.californium</groupId>
+                <artifactId>californium-core</artifactId>
+                <version>${californium.version}</version>
+            </dependency>
+        </dependencies>
     </dependencyManagement>
+
+    <build>
+        <plugins>
+            <!-- Maven Compiler Plugin: 添加 -parameters 编译参数 -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-compiler-plugin</artifactId>
+                <version>3.15.0</version>
+                <configuration>
+                    <source>17</source>
+                    <target>17</target>
+                    <parameters>true</parameters>
+                </configuration>
+            </plugin>
+        </plugins>
+    </build>
 </project>

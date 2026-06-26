@@ -3,6 +3,7 @@ package com.iotplatform.auth.infrastructure.repository;
 import com.iotplatform.auth.domain.entity.SysRole;
 import com.iotplatform.auth.domain.repository.SysRoleRepository;
 import com.iotplatform.auth.infrastructure.mapper.SysRoleMapper;
+import com.iotplatform.framework.common.util.IdGenerator;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Repository;
 
@@ -21,7 +22,7 @@ public class SysRoleRepositoryImpl implements SysRoleRepository {
     private final SysRoleMapper sysRoleMapper;
 
     @Override
-    public SysRole findById(String id) {
+    public SysRole findById(Long id) {
         return sysRoleMapper.selectById(id);
     }
 
@@ -36,12 +37,15 @@ public class SysRoleRepositoryImpl implements SysRoleRepository {
     }
 
     @Override
-    public List<SysRole> findByUserId(String userId) {
+    public List<SysRole> findByUserId(Long userId) {
         return sysRoleMapper.selectByUserId(userId);
     }
 
     @Override
     public SysRole save(SysRole role) {
+        if (role.getId() == null) {
+            role.setId(IdGenerator.nextId());
+        }
         sysRoleMapper.insert(role);
         return role;
     }
@@ -53,7 +57,7 @@ public class SysRoleRepositoryImpl implements SysRoleRepository {
     }
 
     @Override
-    public void deleteById(String id) {
+    public void deleteById(Long id) {
         sysRoleMapper.deleteById(id);
     }
 }

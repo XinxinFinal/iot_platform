@@ -18,9 +18,9 @@ public class SysPermission implements Serializable {
 
     private static final long serialVersionUID = 1L;
 
-    /** 权限ID */
-    @TableId(type = AssignType.ASSIGN_ID)
-    private String id;
+    /** 权限ID (雪花算法生成) */
+    @TableId
+    private Long id;
 
     /** 权限代码 */
     private String permissionCode;
@@ -42,11 +42,11 @@ public class SysPermission implements Serializable {
 
     /** 创建时间 */
     @TableField(fill = FieldFill.INSERT)
-    private LocalDateTime createdAt;
+    private LocalDateTime createdTime;
 
     /** 更新时间 */
     @TableField(fill = FieldFill.INSERT_UPDATE)
-    private LocalDateTime updatedAt;
+    private LocalDateTime updatedTime;
 
     /** 删除标记 */
     @TableLogic

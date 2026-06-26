@@ -25,6 +25,11 @@
             <artifactId>iot-platform-framework-common</artifactId>
         </dependency>
 
+        <dependency>
+            <groupId>com.iotplatform</groupId>
+            <artifactId>iot-platform-framework-redis</artifactId>
+        </dependency>
+
         <!-- Nacos Discovery -->
         <dependency>
             <groupId>com.alibaba.cloud</groupId>

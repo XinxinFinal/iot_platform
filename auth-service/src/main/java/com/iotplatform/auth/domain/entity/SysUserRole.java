@@ -17,9 +17,9 @@ public class SysUserRole implements Serializable {
 
     private static final long serialVersionUID = 1L;
 
-    /** 用户ID */
-    private String userId;
+    /** 用户ID (雪花算法生成) */
+    private Long userId;
 
-    /** 角色ID */
-    private String roleId;
+    /** 角色ID (雪花算法生成) */
+    private Long roleId;
 }

@@ -34,7 +34,7 @@ public interface SysUserMapper extends BaseMapper<SysUser> {
     /**
      * 根据用户名列表查询
      */
-    List<SysUser> selectByUsernameList(@Param("usernames") List<String> usernames);
+    List<SysUser> selectByUsernameList(@Param("usernames") List<Long> usernames);
 
     /**
      * 判断用户名是否存在

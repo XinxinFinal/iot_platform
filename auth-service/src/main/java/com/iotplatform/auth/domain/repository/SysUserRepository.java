@@ -15,7 +15,7 @@ public interface SysUserRepository {
     /**
      * 根据ID查询
      */
-    SysUser findById(String id);
+    SysUser findById(Long id);
 
     /**
      * 根据用户名查询
@@ -45,12 +45,12 @@ public interface SysUserRepository {
     /**
      * 删除用户
      */
-    void deleteById(String id);
+    void deleteById(Long id);
 
     /**
      * 根据用户名列表查询
      */
-    List<SysUser> findByUsernameList(List<String> usernames);
+    List<SysUser> findByUsernameList(List<Long> usernames);
 
     /**
      * 判断用户名是否存在

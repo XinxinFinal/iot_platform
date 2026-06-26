@@ -1,6 +1,6 @@
 package com.iotplatform.auth.domain.entity;
 
-import.baomidou.mybatisplus.annotation.*;
+import com.baomidou.mybatisplus.annotation.*;
 import lombok.Data;
 
 import java.io.Serializable;
@@ -18,9 +18,9 @@ public class SysUser implements Serializable {
 
     private static final long serialVersionUID = 1L;
 
-    /** 用户ID */
-    @TableId(type = AssignType.ASSIGN_ID)
-    private String id;
+    /** 用户ID (雪花算法生成) */
+    @TableId
+    private Long id;
 
     /** 用户名 */
     private String username;
@@ -54,11 +54,11 @@ public class SysUser implements Serializable {
 
     /** 创建时间 */
     @TableField(fill = FieldFill.INSERT)
-    private LocalDateTime createdAt;
+    private LocalDateTime createdTime;
 
     /** 更新时间 */
     @TableField(fill = FieldFill.INSERT_UPDATE)
-    private LocalDateTime updatedAt;
+    private LocalDateTime updatedTime;
 
     /** 删除标记: 0=未删除, 1=已删除 */
     @TableLogic
